@@ -18,6 +18,17 @@ self-hosted, so there is no Google Fonts request at runtime.
 
     --display: "Princess Sofia";
 
+### Colour
+
+The copy is `#992823` — sampled from the deepest red in the ladybug's shell
+(the darkest well-populated bucket of saturated red pixels in the sprite). The
+tagline sits a half-step lighter at `#a2372f`. Both carry a hairline black
+outline (`-webkit-text-stroke`, 45% black, 1.6px on the name and 0.6px on the
+tagline, with `paint-order: stroke fill` so the stroke sits behind the fill) —
+just enough edge to hold the letterforms against the busy painting. All four
+values are tokens at the top of `styles.css`: `--ink`, `--ink-soft`,
+`--outline`.
+
 ## Background
 
 Three layers cut from the same painting, so no edge is ever visible at any

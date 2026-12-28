@@ -36,8 +36,9 @@
 /* ---------- base ---------- */
 :root {
   --canvas: #d6c6b1;          /* average tone of the painting — nothing ever shows a seam against it */
-  --ink: #9b2a56;             /* the rose of the lettering reference */
-  --ink-soft: #85405a;
+  --ink: #992823;             /* the deepest red in the ladybug's shell */
+  --ink-soft: #a2372f;        /* a half-step lighter, for the tagline */
+  --outline: rgba(0, 0, 0, .45);
   --display: "Mystery Quest";  /* alternate: "Princess Sofia" */
 }
 
@@ -141,10 +142,13 @@ body {
   line-height: .95;
   color: var(--ink);
   letter-spacing: .005em;
+  /* A hairline of black behind the fill — paint-order keeps the stroke from
+     eating into these thin strokes where it is supported. */
+  -webkit-text-stroke: 1.6px var(--outline);
+  paint-order: stroke fill;
   text-shadow:
-    0 1px 0 rgba(255,252,247,.85),
-    0 0 26px rgba(255,249,240,.75),
-    0 10px 34px rgba(142,74,93,.14);
+    0 0 22px rgba(255,249,240,.45),
+    0 10px 34px rgba(90,34,28,.18);
 }
 
 .tagline {
@@ -155,9 +159,9 @@ body {
   max-width: min(92vw, 52ch);
   text-wrap: balance;
   animation-delay: .35s;
-  text-shadow:
-    0 1px 0 rgba(255,252,247,.8),
-    0 0 18px rgba(255,249,240,.7);
+  -webkit-text-stroke: .6px var(--outline);
+  paint-order: stroke fill;
+  text-shadow: 0 0 16px rgba(255,249,240,.5);
 }
 
 @keyframes rise {
