@@ -1,72 +1,193 @@
-/* ───────────────────────────────────────────────────────────
-   leahmiller.land — placeholder
-   One name, floating over a three.js dream field.
-   ─────────────────────────────────────────────────────────── */
-
-:root {
-  --ink:  #060a14;
-  --moon: #f1ece0;
-  --display: "Fraunces", "Iowan Old Style", Georgia, serif;
+/* ---------- type ---------- */
+/* Mystery Quest: the closest free match to the curly hand-drawn reference —
+   upright, monoline, with the same spiralled terminals. Princess Sofia is
+   kept as the alternate; swap --display below to try it. */
+@font-face {
+  font-family: "Mystery Quest";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/assets/fonts/mystery-quest-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Mystery Quest";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/assets/fonts/mystery-quest-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Princess Sofia";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/assets/fonts/princess-sofia-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-*, *::before, *::after { box-sizing: border-box; }
+/* ---------- base ---------- */
+:root {
+  --canvas: #d6c6b1;          /* average tone of the painting — nothing ever shows a seam against it */
+  --ink: #9b2a56;             /* the rose of the lettering reference */
+  --ink-soft: #85405a;
+  --display: "Mystery Quest";  /* alternate: "Princess Sofia" */
+}
 
-html {
-  -webkit-text-size-adjust: 100%;
-  background: var(--ink);
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow-x: clip;
 }
 
 body {
-  margin: 0;
-  min-height: 100svh;
-  background: var(--ink);
-  color: var(--moon);
-  font-family: var(--display);
-  overflow: hidden;
+  background-color: var(--canvas);
+  color: var(--ink);
+  font-family: var(--display), "Bradley Hand", "Segoe Script", cursive;
   -webkit-font-smoothing: antialiased;
+  overflow: hidden;
 }
 
-::selection { background: rgba(241, 236, 224, .16); }
-
-/* the dream field */
-#dream {
+/* ---------- background ---------- */
+/* Three stacked layers, all cut from the same painting, so there is never an
+   edge to see: a blurred wash that always fills the viewport, the sharp art
+   feathered into it with a radial mask, and a whisper of a vignette. */
+.backdrop {
   position: fixed;
   inset: 0;
   z-index: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
+  overflow: hidden;
+  background-color: var(--canvas);
 }
 
-/* the name */
-main {
+.backdrop__wash,
+.backdrop__art {
+  position: absolute;
+  inset: -10%;
+  background-image: url("/assets/pastel-bg.jpg");
+  background-image: image-set(url("/assets/pastel-bg.webp") type("image/webp"),
+                              url("/assets/pastel-bg.jpg") type("image/jpeg"));
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.backdrop__wash {
+  transform: scale(1.35);
+  filter: blur(70px) saturate(1.06) brightness(1.02);
+}
+
+.backdrop__art {
+  inset: 0;
+  -webkit-mask-image: radial-gradient(130% 115% at 50% 45%,
+      #000 0%, #000 52%, rgba(0,0,0,.72) 74%, rgba(0,0,0,0) 100%);
+  mask-image: radial-gradient(130% 115% at 50% 45%,
+      #000 0%, #000 52%, rgba(0,0,0,.72) 74%, rgba(0,0,0,0) 100%);
+}
+
+.backdrop__vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(90% 70% at 50% 44%, rgba(255,247,236,.30) 0%, rgba(255,247,236,0) 62%),
+    radial-gradient(120% 100% at 50% 50%, rgba(150,120,98,0) 55%, rgba(150,120,98,.16) 100%);
+}
+
+/* ---------- copy ---------- */
+.stage {
   position: relative;
-  z-index: 1;
-  min-height: 100svh;
-  display: grid;
-  place-items: center;
-  padding: 2rem clamp(1.25rem, 6vw, 5rem);
-}
-
-.wordmark {
-  margin: 0;
-  font-optical-sizing: auto;
-  font-variation-settings: "SOFT" 70, "WONK" 1;
-  font-weight: 330;
-  font-size: clamp(2.9rem, 11.5vw, 10rem);
-  line-height: 1.02;
-  letter-spacing: -.028em;
+  z-index: 2;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(.4rem, 1.4vh, 1.1rem);
+  padding: 8vh clamp(1.25rem, 6vw, 4rem);
   text-align: center;
-  text-wrap: balance;
-  color: var(--moon);
-  animation: surface 2.6s cubic-bezier(.16, .84, .32, 1) .25s both;
 }
 
-@keyframes surface {
-  from { opacity: 0; letter-spacing: .06em; filter: blur(14px); }
-  to   { opacity: 1; letter-spacing: -.028em; filter: blur(0); }
+.halo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(100vw, 1100px);
+  height: min(90vh, 620px);
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgba(255,250,243,.55), rgba(255,250,243,.22) 55%, rgba(255,250,243,0) 100%);
+  pointer-events: none;
 }
+
+.name,
+.tagline {
+  position: relative;
+  margin: 0;
+  font-weight: 400;
+  animation: rise 1.6s cubic-bezier(.22,.8,.3,1) both;
+}
+
+.name {
+  font-size: clamp(2.6rem, 13vw, 12rem);
+  line-height: .95;
+  color: var(--ink);
+  letter-spacing: .005em;
+  text-shadow:
+    0 1px 0 rgba(255,252,247,.85),
+    0 0 26px rgba(255,249,240,.75),
+    0 10px 34px rgba(142,74,93,.14);
+}
+
+.tagline {
+  font-size: clamp(1.05rem, 3.2vw, 2.05rem);
+  line-height: 1.45;
+  color: var(--ink-soft);
+  letter-spacing: .035em;
+  max-width: min(92vw, 52ch);
+  text-wrap: balance;
+  animation-delay: .35s;
+  text-shadow:
+    0 1px 0 rgba(255,252,247,.8),
+    0 0 18px rgba(255,249,240,.7);
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); filter: blur(6px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+
+/* ---------- ladybugs ---------- */
+.meadow {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ladybug {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 46px;
+  height: auto;
+  opacity: 0;
+  transition: opacity .9s ease;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 3px 5px rgba(120, 85, 70, .28));
+}
+
+.ladybug.is-visible { opacity: 1; }
 
 @media (prefers-reduced-motion: reduce) {
-  .wordmark { animation-duration: .001ms; }
+  .name, .tagline { animation: none; }
 }

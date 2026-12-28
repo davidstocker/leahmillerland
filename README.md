@@ -1,93 +1,52 @@
 # leahmiller.land
 
-Placeholder landing page for **Leah Miller** — singer, songwriter, multi-instrumentalist.
+Single-page placeholder for Leah Miller. No build step, no dependencies.
 
-One name, centred, over a slow-drifting fog.
+    index.html      the page — the only copy is the name and the tagline
+    styles.css      background layers, type, ladybug element
+    app.js          the ladybug behaviour
+    assets/         painting (webp + jpg fallback), ladybug sprite, favicons
+    assets/fonts/   self-hosted Mystery Quest (woff2, latin + latin-ext)
 
-## The background
+## Type
 
-`dream.js` renders a single full-screen quad through one fragment shader
-(three.js, vendored). Two things happen in it:
+**Mystery Quest** — the closest free face to the curly hand-drawn alphabet in
+the reference: upright, monoline, with the same spiralled terminals. It is
+self-hosted, so there is no Google Fonts request at runtime.
+**Princess Sofia** is bundled as an alternate; to try it, change one line in
+`styles.css`:
 
-**The fog.** A domain-warped fBm field — noise fed through noise twice over,
-which is what makes it curl rather than merely scroll. Portland fog pooling up
-and to the left, a Southern California sunset low and to the right, over a
-night-blue base. It breathes on a ~100-second cycle and dithers its own output
-to kill banding in the dark areas.
+    --display: "Princess Sofia";
 
-**The crackles.** Five slots on mismatched periods, each striking a short
-jagged bolt every 4–14 seconds that flickers and dies inside half a second —
-so one fires every few seconds on average, with real lulls between. Each bolt
-is three filaments that diverge and rejoin, drawn against 1-D noise
-interpolated *linearly* rather than smoothly: the kinks are the whole point,
-they're what make it look struck instead of drawn. The bolt re-rolls its own
-shape six times while it burns. Colours run aqua, rose, gold and lilac over a
-near-white core.
+## Background
 
-Both fade toward the centre of the screen, so bolts crackle *behind* the name
-rather than through it and the name always wins.
+Three layers cut from the same painting, so no edge is ever visible at any
+aspect ratio:
 
-**The strikes.** Click or tap anywhere and a bolt comes down from off the top
-of the screen and lands on that exact point — the jag is wide up top and
-tapers to nothing at the end, so it reads as struck rather than merely passing
-through, and the impact blooms and dies with it over about six tenths of a
-second. Four slots cycle, so rapid taps overlap instead of cutting each other
-off. Struck bolts hold up a little better than the ambient ones where they
-cross the name, since they were asked for.
+1. a heavily blurred copy scaled past the viewport — always fills the frame,
+2. the sharp art on top, feathered into it with a radial mask,
+3. a whisper of a vignette plus a warm glow behind the copy.
 
-It pauses when the tab is hidden, and holds a single still frame for anyone
-with `prefers-reduced-motion` — who also get no bolt on click, by the same
-token. If WebGL is unavailable the canvas hides itself and the flat ink
-background stands in.
+The page background colour (`--canvas`) is the painting's average tone, so even
+a first paint before the image lands matches it.
 
-Type is **Fraunces** (variable, with the `SOFT` and `WONK` axes engaged).
+## Ladybugs
 
-## Privacy
+`app.js` sends a visit every 22–58s. A visit is one bug about half the time,
+two or three the rest, arriving a second or two apart, and never more than
+four on screen at once. Each walks in from a random edge, meanders between
+points inside the frame with a crawling sway and the occasional pause, then
+after ~16s picks the nearest edge and strolls off. They pass over the type,
+not under it. Nothing runs when the tab is hidden, and the whole thing is off
+under `prefers-reduced-motion`.
 
-Leah is a minor. This site deliberately contains **no photograph, no email
-address, no location, no age, no school, and no social links** — nothing but her
-name. No analytics, no cookies, no forms. The only external request is to Google
-Fonts; see below to remove even that.
+Cadence lives in the constants at the top of `app.js` — `GAP`, `GROUP`,
+`MAX_BUGS`, `LIFETIME`.
 
-## Structure
+## Run locally
 
-```
-index.html              the name, and a canvas
-styles.css              all styling
-dream.js                the fog
-vendor/three.module.js  three.js r180 (ESM build — needs both files)
-vendor/three.core.min.js
-favicon.svg  robots.txt  sitemap.xml
-tools/make_figures.py   unused — see below
-```
-
-No build step. Plain static files.
-
-## Local preview
-
-```sh
-python3 -m http.server 8000
-# → http://localhost:8000
-```
+    python3 -m http.server 4173     # then open http://localhost:4173
 
 ## Deploy
 
-Any static host. On Vercel, from this directory:
-
-```sh
-vercel        # preview
-vercel --prod # production
-```
-
-Then point `leahmiller.land` at the project in Project → Settings → Domains.
-
-## Notes
-
-- `tools/make_figures.py` generates a cast of drifting dream figures (giraffes,
-  a winged grand piano, labradoodles, a whale, a unicorn, a sasquatch, firs,
-  palms, a crescent moon, rain, surf, eighth notes) as SVG. That layer was cut
-  from the page; the generator is kept in case it's wanted back. It is excluded
-  from deploys by `.vercelignore` and can be deleted outright.
-- To drop the Google Fonts request, download the two Fraunces woff2 files into
-  `vendor/` and swap the `<link>` in `index.html` for an `@font-face` rule.
-- There is no OG preview image yet (`/og.png`, 1200×630 — artwork only, no photo).
+    vercel deploy --prod            # then point leahmiller.land at the project
